@@ -345,6 +345,8 @@ namespace ROTGBot.Service
                                         (chId, userNews, tk) => DeleteButtonHandle(userId, chId, userNews, tk), token),
                 "DeleteButtonDecline" => await SendWithCheckRights(user, chatId.Value, RoleEnum.administrator,
                                         (chId, userNews, tk) => DeleteButtonDeclineHandle(userId, chId, userNews, tk), token),
+                "DeleteOtherCommand" => await SendWithCheckRights(user, chatId.Value, RoleEnum.user,
+                                        (chId, userNews, tk) => DeleteOtherCommandHandle(userId, chId, userNews, tk), token),
                 "GetPDNOferta" => await SendWithCheckRights(user, chatId.Value, RoleEnum.user,
                                         (chId, userNews, tk) => SendPDNOferta(chId, userNews, tk), token),
                 "GetDonateQR" => await SendWithCheckRights(user, chatId.Value, RoleEnum.user,
@@ -632,6 +634,18 @@ namespace ROTGBot.Service
             else
             {
                 await EditButtonMessageNotFound(chatId, token);
+            }
+        }
+
+        private async Task DeleteOtherCommandHandle(Guid userId, long chatId, News? userNews, CancellationToken token)
+        {
+            if (userNews != null)
+            {
+                await AddAdminModeratorDeclined(userId, chatId, userNews, token);
+            }
+            else
+            {
+                await OtherCommandMessageNotFound(chatId, token);
             }
         }
 
@@ -1451,6 +1465,11 @@ namespace ROTGBot.Service
         private async Task EditButtonMessageNotFound(long chatId, CancellationToken token)
         {
             await client.SendMessageAsync(chatId, "Нет задач на добавление кнопок", token);
+        }
+
+        private async Task OtherCommandMessageNotFound(long chatId, CancellationToken token)
+        {
+            await client.SendMessageAsync(chatId, "Нет текущих задач", token);
         }
 
         private async Task UnblockUserMessageNotFound(long chatId, CancellationToken token)
@@ -2308,9 +2327,11 @@ namespace ROTGBot.Service
                 "editbutton" => SendEditButtonForAdminRemember(chatId, token),
                 "addbutton" => SendAddButtonForAdminRemember(chatId, token),
                 "deletebutton" => SendDeleteButtonForAdminRemember(chatId, token),
-                _ => Task.CompletedTask,
+                _ => SendOtherCommandRemember(chatId, token)
             };
         }
+
+        
 
         private async Task SendNewsMessageForUserRemember(News? news, long chatId, CancellationToken token)
         {
@@ -2332,6 +2353,25 @@ namespace ROTGBot.Service
                 });
             await client.SendMessageAsync(chatId, $"У вас есть неподтвержденное обращение №{news.Number} в раздел \"{news.Title}\"" +
                 " Отправьте одно или несколько сообщений и нажмите кнопку Отправить, либо Отменить для отмены отправки",
+                replyMarkup, token);
+        }
+
+        private async Task SendOtherCommandRemember(long chatId, CancellationToken token)
+        {           
+            var button1 = new InlineKeyboardButton("Отменить")
+            {
+                CallbackData = "DeleteOtherCommand"
+            };
+            ReplyMarkup replyMarkup = new InlineKeyboardMarkup(
+                new List<List<InlineKeyboardButton>>()
+                {
+                    new()
+                    {
+                        button1
+                    }
+                });
+            await client.SendMessageAsync(chatId, $"У вас есть незавершенное задание, которое в настоящее время нельзя обработать." +
+                $" Нажмите кнопку Отменить для отмены задания.",
                 replyMarkup, token);
         }
 
