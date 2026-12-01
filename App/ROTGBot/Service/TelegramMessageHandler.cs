@@ -153,6 +153,17 @@ namespace ROTGBot.Service
                 {
                     await HandleData(user.ChatId, user, "EditButtonApprove", cancellationToken);
                 }
+
+                if (userNews.Type == "editmoderatorreglament")
+                {
+                    await HandleData(user.ChatId, user, "ModeratorReglamentEdit", cancellationToken);
+                }
+
+                if (userNews.Type == "edituserreglament")
+                {
+                    await HandleData(user.ChatId, user, "UserReglamentEdit", cancellationToken);
+                }
+
             }
             else if (message.IsTopicMessage != true)
             {
@@ -499,10 +510,7 @@ namespace ROTGBot.Service
 
         
 
-        private async Task SendUserReglamentEditMessageNotFound(long chatId, CancellationToken token)
-        {
-            throw new NotImplementedException();
-        }
+        
 
         private async Task DeleteButtonHandle(Guid userId, long chatId, News? userNews, CancellationToken token)
         {
@@ -1230,6 +1238,11 @@ namespace ROTGBot.Service
         private async Task EditButtonMessageNotFound(long chatId, CancellationToken token)
         {
             await client.SendMessageAsync(chatId, "Нет задач на добавление кнопок", token);
+        }
+
+        private async Task SendUserReglamentEditMessageNotFound(long chatId, CancellationToken token)
+        {
+            await client.SendMessageAsync(chatId, "Нет задач на редактирование регламента пользователя", token);
         }
 
         private async Task AddModeratorMessageNotFound(long chatId, CancellationToken token)
@@ -2041,6 +2054,28 @@ namespace ROTGBot.Service
 
             await client.SendMessageAsync(chatId,
                 "У вас есть неподтвержденный запрос на редактирование регламента модераторов. " +
+                "Отправьте текст регламента для изменения, либо нажмите Отмена для отмены задания. Внимание! После отправки текста отменить действие будет нельзя",
+                replyMarkup,
+                 token);
+        }
+
+        private async Task SendEditUserReglamentRemember(long chatId, CancellationToken token)
+        {
+            var button1 = new InlineKeyboardButton("Отменить")
+            {
+                CallbackData = "UserReglamentEditDecline"
+            };
+            ReplyMarkup replyMarkup = new InlineKeyboardMarkup(
+                new List<List<InlineKeyboardButton>>()
+                {
+                    new()
+                    {
+                        button1
+                    }
+                });
+
+            await client.SendMessageAsync(chatId,
+                "У вас есть неподтвержденный запрос на редактирование регламента пользователя. " +
                 "Отправьте текст регламента для изменения, либо нажмите Отмена для отмены задания. Внимание! После отправки текста отменить действие будет нельзя",
                 replyMarkup,
                  token);
