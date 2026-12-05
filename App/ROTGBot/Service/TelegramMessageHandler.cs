@@ -613,10 +613,7 @@ namespace ROTGBot.Service
             throw new NotImplementedException();
         }
 
-        private async Task SendUserReglamentEditDecline(Guid userId, long chatId, News userNews, CancellationToken token)
-        {
-            throw new NotImplementedException();
-        }
+       
 
         private async Task SendPDNOferta( long chatId, News? userNews, CancellationToken token)
         {
@@ -1204,6 +1201,12 @@ namespace ROTGBot.Service
         }
 
         private async Task AddAdminModeratorDeclined( Guid moderatorId, long chatId, News userNews, CancellationToken token)
+        {
+            await _newsDataService.SetNewsDeclined(userNews.Id, moderatorId, token);
+            await client.SendMessageAsync(chatId, "Задание отменено", token);
+        }
+
+        private async Task SendUserReglamentEditDecline(Guid moderatorId, long chatId, News userNews, CancellationToken token)
         {
             await _newsDataService.SetNewsDeclined(userNews.Id, moderatorId, token);
             await client.SendMessageAsync(chatId, "Задание отменено", token);
