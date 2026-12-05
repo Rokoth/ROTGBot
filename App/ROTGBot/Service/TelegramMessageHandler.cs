@@ -329,25 +329,12 @@ namespace ROTGBot.Service
                 "ModeratorReglamentEdit" => await SendWithCheckRights(user, chatId.Value, RoleEnum.administrator,
                                         (chId, userNews, tk) => SendModeratorReglamentEditHandle(userId, chId, userNews, tk), token),
                 "ModeratorReglamentEditDecline" => await SendWithCheckRights(user, chatId.Value, RoleEnum.administrator,
-                                        (chId, userNews, tk) => SendModeratorReglamentEditDeclineHandle(chId, user, userNews, tk), token),
+                                        (chId, userNews, tk) => SendModeratorReglamentEditDeclineHandle(chId, user.Id, userNews, tk), token),
 
                 _ => await SendWithCheckRights(user, chatId.Value, RoleEnum.user,
                                         (chId, userNews, tk) => SendUserNotImplemented(chId, token), token),
             };
         }
-
-        private async Task SendModeratorReglamentEditDeclineHandle(long chId, Contract.Model.User user, News? userNews, CancellationToken tk)
-        {
-            throw new NotImplementedException();
-        }
-
-        
-
-        
-
-        
-
-        
 
         private async Task<bool> SendWithCheckRights(
             Contract.Model.User user,
@@ -606,6 +593,28 @@ namespace ROTGBot.Service
             {
                 await SendUserReglamentEditDeclineNotFound(chatId, token);
             }
+        }
+
+        private async Task SendModeratorReglamentEditDeclineHandle(long chatId, Guid userId, News? userNews, CancellationToken token)
+        {
+            if (userNews != null)
+            {
+                await SendModeratorReglamentEditDecline(userId, chatId, userNews, token);
+            }
+            else
+            {
+                await SendModeratorReglamentEditDeclineNotFound(chatId, token);
+            }
+        }
+
+        private async Task SendModeratorReglamentEditDeclineNotFound(long chatId, CancellationToken token)
+        {
+            throw new NotImplementedException();
+        }
+
+        private async Task SendModeratorReglamentEditDecline(Guid userId, long chatId, News userNews, CancellationToken token)
+        {
+            throw new NotImplementedException();
         }
 
         private async Task SendUserReglamentEditDeclineNotFound(long chatId, CancellationToken token)
