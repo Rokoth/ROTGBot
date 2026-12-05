@@ -979,11 +979,17 @@ namespace ROTGBot.Service
                 return;
             }
 
-            var login = messages.FirstOrDefault()?.TextValue;
+            var login = messages.OrderByDescending(s=>s.TGMessageId).FirstOrDefault()?.TextValue;
 
             if (string.IsNullOrEmpty(login))
             {
                 await client.SendMessageAsync(chatId, "Не отправлено ни одного логина", token);
+                return;
+            }
+
+            if (!login.StartsWith("@") && login.Length < 3)
+            {
+                await client.SendMessageAsync(chatId, "Отправьте не менее 3 символов для поиска", token);
                 return;
             }
 

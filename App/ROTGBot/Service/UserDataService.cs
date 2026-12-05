@@ -160,11 +160,11 @@ namespace ROTGBot.Service
         {
             if(login.StartsWith("@"))
             {
-                login = login.Replace("@", "");
+                login = login.Replace("@", "").ToLower();
             }
             var users = (await _userRepo.GetAsync(new Filter<Db.Model.User>()
             {
-                Selector = s => (s.TGLogin != null && s.TGLogin == login) || (s.Name != null && s.Name.Equals(login, StringComparison.InvariantCultureIgnoreCase))
+                Selector = s => (s.TGLogin != null && s.TGLogin.ToLower() == login) || (s.Name != null && s.Name.ToLower().Contains(login))
             }, token)).ToList();
 
             var result = new List<Contract.Model.User>();
