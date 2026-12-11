@@ -10,17 +10,21 @@ namespace ROTGBot.Pages
         private readonly IUserDataService _userDataService = userDataService;
         private readonly ITelegramMessageHandler _telegramMessageHandler = telegramMessageHandler;
 
-
-
+        [BindProperty]
         public string Error { get; set; }
+        [BindProperty]
         public LoginModel LoginModel { get; set; } = new LoginModel()
         {
             Login="1",
             Password=""
         };
+        [BindProperty]
         public bool LoginSended { get; set; }
+        [BindProperty]
         public bool PasswordSended { get; set; }
+        [BindProperty]
         public bool IsAuth { get; set; }
+        [BindProperty]
         public bool IsError { get; set; }
 
         public async Task<IActionResult> OnGetAsync()
@@ -91,7 +95,7 @@ namespace ROTGBot.Pages
 
     public class LoginModel
     {
-        public  string   Login { get; set; }
+        public string Login { get; set; }
         public string Password { get; set; }
     }
      

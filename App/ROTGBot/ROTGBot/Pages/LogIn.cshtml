@@ -38,13 +38,13 @@
             <div class="form-group">
                 @if (!LoginSended)
                 {
-                    <input id="passButton" type="submit" value="Отправить пароль" class="btn btn-primary" />
+                    <button type="submit" id="passButton" class="btn btn-primary">Отправить пароль</button>
                 }
                 @if (LoginSended)
                 {
-                    <input id="authButton" type="submit" value="Подтвердить" class="btn btn-primary" />
+                    <button id="authButton" type="submit" class="btn btn-primary">Подтвердить</button>
                 }
-                <a asp-page="Index">Вернуться</a>
+                <a class="btn btn-primary" asp-page="Index">Вернуться</a>
             </div>
         </form>
     </div>
