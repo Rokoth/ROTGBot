@@ -591,7 +591,7 @@ namespace ROTGBot.Service
             }
             else
             {
-                await SendUserReglamentEditDeclineNotFound(chatId, token);
+                await SendUserReglamentEditMessageNotFound(chatId, token);
             }
         }
 
@@ -603,24 +603,13 @@ namespace ROTGBot.Service
             }
             else
             {
-                await SendModeratorReglamentEditDeclineNotFound(chatId, token);
+                await SendModeratorReglamentEditMessageNotFound(chatId, token);
             }
         }
 
-        private async Task SendModeratorReglamentEditDeclineNotFound(long chatId, CancellationToken token)
-        {
-            throw new NotImplementedException();
-        }
+        
 
-        private async Task SendModeratorReglamentEditDecline(Guid userId, long chatId, News userNews, CancellationToken token)
-        {
-            throw new NotImplementedException();
-        }
-
-        private async Task SendUserReglamentEditDeclineNotFound(long chatId, CancellationToken token)
-        {
-            throw new NotImplementedException();
-        }
+        
 
        
 
@@ -1216,6 +1205,12 @@ namespace ROTGBot.Service
         }
 
         private async Task SendUserReglamentEditDecline(Guid moderatorId, long chatId, News userNews, CancellationToken token)
+        {
+            await _newsDataService.SetNewsDeclined(userNews.Id, moderatorId, token);
+            await client.SendMessageAsync(chatId, "Задание отменено", token);
+        }
+
+        private async Task SendModeratorReglamentEditDecline(Guid moderatorId, long chatId, News userNews, CancellationToken token)
         {
             await _newsDataService.SetNewsDeclined(userNews.Id, moderatorId, token);
             await client.SendMessageAsync(chatId, "Задание отменено", token);
