@@ -1008,6 +1008,7 @@ namespace ROTGBot.Service
             using var writer = new StreamWriter("UserReglament.txt", false);
             await  writer.WriteAsync(message.TextValue);
 
+            await _newsDataService.SetNewsApproved(userNews.Id, userId, token);
             await client.SendMessageAsync(chatId, "Текст регламента сохранен", token);
         }
 
@@ -1032,6 +1033,7 @@ namespace ROTGBot.Service
             using var writer = new StreamWriter("ModeratorReglament.txt", false);
             await writer.WriteAsync(message.TextValue);
 
+            await _newsDataService.SetNewsApproved(userNews.Id, userId, token);
             await client.SendMessageAsync(chatId, "Текст регламента сохранен", token);
         }
 
