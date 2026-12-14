@@ -86,6 +86,13 @@ namespace ROTGBot.Service
             if (user == null)
                 return;
 
+            if (user.IsBlocked)
+            {
+                _logger.LogWarning($"Пользователь {user.Number}:{user.Name} ({user.TGLogin}) заблокирован.");
+                await client.SendMessageAsync(message.Chat.Id, $"Ваша учетная запись {user.Number}:{user.Name} ({user.TGLogin}) заблокирована, обратитесь к администратору", cancellationToken);                
+                return;
+            }    
+
             var userNews = await _newsDataService.GetCurrentNews(user.Id, cancellationToken);
 
             if (user.IsAdmin && message.IsTopicMessage == true)
@@ -998,7 +1005,7 @@ namespace ROTGBot.Service
                     }
                 });
 
-            var messages = await _newsDataService.GetNewsMessages(userNews.Id, token);
+            var messages = (await _newsDataService.GetNewsMessages(userNews.Id, token)).OrderBy(s=>s.TGMessageId).ToList();
 
             if (messages.Count == 0)
             {
@@ -1006,18 +1013,30 @@ namespace ROTGBot.Service
                 return;
             }
 
-            Contract.Model.User user = null;
+            Contract.Model.User? user = null;
             bool userFound = false;
-            int num = 0;
-            while(num < (messages.Count - 1))
+            bool messageSent = false;            
+
+            for(int num = 0; num < messages.Count; num++)
             {
-                user = await _userDataService.GetUserByNumberOrLogin(messages[num].TextValue, token);
-                if(user != null)
+                if(!userFound)
                 {
-                    userFound = true;
-                    break;
+                    user = await _userDataService.GetUserByNumberOrLogin(messages[num].TextValue, token);
+                    if (user != null)
+                    {
+                        userFound = true;                        
+                    }                    
                 }
-                num++;
+                else
+                {
+                    if (!string.IsNullOrEmpty(messages[num].TextValue))
+                    {
+                        await client.SendMessageAsync(user!.ChatId, messages[num].TextValue!, token);
+                        messageSent = true;
+                        await client.SendMessageAsync(chatId, "Сообщение отправлено пользователю", token);
+                        await _newsDataService.SetNewsApproved(userNews.Id, moderatorId, token);
+                    }                    
+                }                
             }
 
             if(!userFound)
@@ -1026,24 +1045,11 @@ namespace ROTGBot.Service
                 return;
             }
 
-            if(num == messages.Count - 1)
+            if(!messageSent)
             {
                 await client.SendMessageAsync(chatId, "Пользователь найден, отправьте сообщение или нажмите кнопку Отмена для отмены отправки", replyMarkup, token);
                 return;
             }
-
-            while (num < (messages.Count - 1))
-            {
-                if (!string.IsNullOrEmpty(messages[num].TextValue))                
-                {
-                    await client.SendMessageAsync(user!.ChatId, messages[num].TextValue!, token);
-                }
-                num++;
-            }
-
-            await client.SendMessageAsync(chatId, "Сообщение отправлено пользователю", token);
-            await _newsDataService.SetNewsApproved(userNews.Id, moderatorId, token);
-            
         }
 
         private async Task UnblockUserAccepted(Guid moderatorId, long chatId, News userNews, CancellationToken token)
