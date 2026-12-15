@@ -915,7 +915,19 @@ namespace ROTGBot.Service
                         await client.SendMessageAsync(userNews.ChatId, $"Ваше обращение №{userNews.Number} в раздел \"{userNews.Title}\" принято в обработку", token);
                         await SendForwardMessageTitle(userNews, token);
                         await client.ForwardMessagesAsync(userNews.GroupId.Value, userNews.ChatId, messages.Select(s => (int)s.TGMessageId), (int?)userNews.ThreadId, token);
-                        await client.SendMessageAsync(userNews.GroupId.Value, $"Вы можете ответить на обращение", (int?)userNews.ThreadId, token);
+                        var button1 = new InlineKeyboardButton("Ответить")
+                        {
+                            CallbackData = $"SendNewsReply_{userNews.Id}"
+                        };
+                        ReplyMarkup replyMarkup = new InlineKeyboardMarkup(
+                            new List<List<InlineKeyboardButton>>()
+                            {
+                            new()
+                            {
+                                button1
+                            }
+                            });
+                        await client.SendMessageAsync(userNews.GroupId.Value, $"Ответить на обращение (из чата с ботом)", (int?)userNews.ThreadId, replyMarkup, token);
                     }
                     else
                     {
@@ -2350,6 +2362,19 @@ namespace ROTGBot.Service
                 {
                     await SendForwardMessageTitle(userNews, token);
                     await client.ForwardMessagesAsync(userNews.GroupId.Value, userNews.ChatId, messages.Select(s => (int)s.TGMessageId), (int?)userNews.ThreadId, token);
+                    var button1 = new InlineKeyboardButton("Ответить")
+                    {
+                        CallbackData = $"SendNewsReply_{userNews.Id}"
+                    };
+                    ReplyMarkup replyMarkup = new InlineKeyboardMarkup(
+                        new List<List<InlineKeyboardButton>>()
+                        {
+                            new()
+                            {
+                                button1
+                            }
+                        });
+                    await client.SendMessageAsync(userNews.GroupId.Value, $"Ответить на обращение (из чата с ботом)", (int?)userNews.ThreadId, replyMarkup, token);
                 }
             }
             else
@@ -2693,6 +2718,13 @@ namespace ROTGBot.Service
                     new InlineKeyboardButton("Информация о пользователе по логину, имени, номеру")
                     {
                         CallbackData = "UserSearchByNameChoise"
+                    }
+                ],
+                EmptyButton(),
+                [
+                    new InlineKeyboardButton("Отправить ответ на обращение")
+                    {
+                        CallbackData = "SendNewsReplyChoise"
                     }
                 ],
                 EmptyButton(),

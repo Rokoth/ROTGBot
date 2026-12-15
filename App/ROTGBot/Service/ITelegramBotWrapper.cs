@@ -18,6 +18,7 @@ namespace ROTGBot.Service
         Task SendMessageAsync(long chatId, string message, CancellationToken token);
 
         Task SendMessageAsync(long chatId, string message, ReplyMarkup replyMarkup, CancellationToken token);
+        Task SendMessageAsync(long chatId, string message, int? threadId, ReplyMarkup replyMarkup, CancellationToken token);
 
         Task ForwardMessagesAsync(long chatId, long forwardChatId, IEnumerable<int> messageIds, CancellationToken token);
 
