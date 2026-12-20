@@ -321,7 +321,7 @@ namespace ROTGBot.Service
                             {
                                 new InlineKeyboardButton("Далее...")
                                 {
-                                    CallbackData = "ShowUsers_1"
+                                    CallbackData = "ShowUsers_2"
                                 },
                                 new InlineKeyboardButton("Завершить поиск")
                                 {
@@ -569,6 +569,12 @@ namespace ROTGBot.Service
                 newsId = newsId1;
             }
 
+            if (data.StartsWith("ShowUsers_") && int.TryParse(data.Split("_")[1], out int offset2))
+            {
+                data = "ShowUsers";
+                offset = offset2;
+            }            
+
             if (data.StartsWith("DeclineNews_") && Guid.TryParse(data.Split("_")[1], out Guid newsId2))
             {
                 data = "DeclineNews";
@@ -636,6 +642,10 @@ namespace ROTGBot.Service
                                         (chId, userNews, tk) => AddModeratorHandle(userId, chId, userNews, tk), token),
                 "AddModeratorDecline" => await SendWithCheckRights(user, chatId.Value, RoleEnum.administrator,
                                         (chId, userNews, tk) => AddModeratorDeclineHandle(userId, chId, userNews, tk), token),
+                "ShowUsers" => await SendWithCheckRights(user, chatId.Value, RoleEnum.administrator,
+                                        (chId, userNews, tk) => ShowUsersHandle(userId, chId, userNews, offset, tk), token),
+                "ShowUsersDecline" => await SendWithCheckRights(user, chatId.Value, RoleEnum.administrator,
+                                        (chId, userNews, tk) => ShowUsersDeclineHandle(userId, chId, userNews, tk), token), 
                 "EditButton" => await SendWithCheckRights(user, chatId.Value, RoleEnum.administrator,
                                         (chId, userNews, tk) => EditButtonHandle(userId, chId, userNews, tk), token),
                 "EditButtonApprove" => await SendWithCheckRights(user, chatId.Value, RoleEnum.administrator,
@@ -664,6 +674,16 @@ namespace ROTGBot.Service
                 _ => await SendWithCheckRights(user, chatId.Value, RoleEnum.user,
                                         (chId, userNews, tk) => SendUserNotImplemented(chId, token), token),
             };
+        }
+
+        private async Task ShowUsersDeclineHandle(Guid userId, long chId, News? userNews, CancellationToken tk)
+        {
+            throw new NotImplementedException();
+        }
+
+        private async Task ShowUsersHandle(Guid userId, long chId, News? userNews, int offset, CancellationToken tk)
+        {
+            throw new NotImplementedException();
         }
 
         private async Task<bool> SendWithCheckRights(
