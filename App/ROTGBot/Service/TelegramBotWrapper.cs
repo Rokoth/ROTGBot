@@ -47,6 +47,9 @@ namespace ROTGBot.Service
         public Task SendMessageAsync(long chatId, string message, int? threadId, CancellationToken token)
         => Execute(client => client.SendMessageAsync(chatId, message, messageThreadId: threadId, cancellationToken: token));
 
+        public Task SendMessageAsync(long chatId, string message, int? threadId, ReplyMarkup replyMarkup, CancellationToken token)
+            => Execute(client => client.SendMessageAsync(chatId, message, messageThreadId: threadId, replyMarkup: replyMarkup, cancellationToken: token));
+
         public Task SetMyCommandsAsync(SetMyCommandsArgs args, CancellationToken token)
             => Execute(client => client.SetMyCommandsAsync(args, cancellationToken: token));
 
@@ -80,5 +83,7 @@ namespace ROTGBot.Service
                 ServerAddress = serverAddress
             });
         }
+
+        
     }
 }
