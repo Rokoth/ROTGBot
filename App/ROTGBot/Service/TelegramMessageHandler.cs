@@ -1445,12 +1445,22 @@ namespace ROTGBot.Service
                 result.AddRange(found.Select(s => s.Id));
             }
            
-            var usersRes = users.Where(s => result.Distinct().Contains(s.Id));
+            var usersRes = users.Where(s => result.Distinct().Contains(s.Id)).ToList();
 
-           
-            await client.SendMessageAsync(chatId, $"Найдены пользователи:\r\n " +
-                $"{string.Join("\r\n", users.Select(s => $"{s.Number}: {s.Name} ({s.TGLogin})"))}", token);
-            await _newsDataService.SetNewsApproved(userNews.Id, userId, token);
+            try
+            {
+                var userNames = usersRes.Select(s => $"{s.Number}: {s.Name} ({s.TGLogin})");
+                var mess = $"Найдены пользователи:\r\n {string.Join("\r\n", userNames)}";
+
+                await client.SendMessageAsync(chatId, mess, token);
+                await _newsDataService.SetNewsApproved(userNews.Id, userId, token);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при отправке списка пользователей");
+                throw;
+            }
+            
         }
 
         private async Task SendNewsMessageNotFound(long chatId, CancellationToken token)
@@ -1711,7 +1721,7 @@ namespace ROTGBot.Service
 
         private async Task SendUserListChoise(long chatId, Guid userId, CancellationToken token)
         {
-            await _newsDataService.CreateNews(chatId, userId, null, null, "listuser", "Список пользователей", false, token);
+            await _newsDataService.CreateNews(chatId, userId, null, null, "userlist", "Список пользователей", false, token);
 
             var button1 = new InlineKeyboardButton("Отмена")
             {
